@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Room — Concept demo</title><style>
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 56px}
+.concept{display:inline-block;font-size:13px;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+h1{font-family:var(--display);line-height:1.02;margin:14px 0 10px;overflow-wrap:break-word}
+.lede{max-width:62ch;font-size:17px;opacity:.88;margin:0}
+.btn{border:0;border-radius:var(--r);padding:11px 18px;font-weight:700;background:var(--accent);color:var(--on);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{font-weight:650;font-size:14px;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);min-height:44px}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:4px}
+.toast{margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--ink);color:var(--bg);display:none}
+.toast.show{display:block}
+small{opacity:.75}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#1e2a33;--accent:#0f6fde;--on:#fff;--line:#d5dee6;--focus:#e8590c;--danger:#b3261e;--r:12px;--display:system-ui,sans-serif;--body:system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.03em}
+.brandbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.swatch{width:44px;height:44px;border-radius:12px;border:3px solid transparent}.swatch[aria-pressed="true"]{border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.deliv{border-top:4px solid var(--accent);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:13px}
+.deliv button{border:1.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;margin-right:8px}
+.deliv button.done{background:var(--accent);color:#fff}
+.msg{border-bottom:1px solid var(--line);padding:11px 0}
+</style></head><body>
+<div class="wrap"><span class="concept">Concept demo · simulated data</span><h1 id="title">Client Room</h1>
+<p class="lede">A white-label portal agencies hand to their clients. Switch the brand colour and the whole room re-skins — approvals and messages stay in one place.</p>
+<div class="brandbar"><strong>Client brand:</strong>
+<button class="swatch" data-c="#0f6fde" data-n="Harbor Legal" style="background:#0f6fde" aria-label="Harbor Legal blue" aria-pressed="true"></button>
+<button class="swatch" data-c="#0e7c6b" data-n="Fern Retail" style="background:#0e7c6b" aria-label="Fern Retail green" aria-pressed="false"></button>
+<button class="swatch" data-c="#c22e52" data-n="Mono Studio" style="background:#c22e52" aria-label="Mono Studio rose" aria-pressed="false"></button>
+<button class="swatch" data-c="#e8590c" data-n="Atlas Fitness" style="background:#e8590c" aria-label="Atlas Fitness orange" aria-pressed="false"></button>
+<span id="brandName">Harbor Legal</span></div>
+<div class="grid"><section class="panel"><h2>Deliverables</h2><div id="delivs"></div><p id="appr" aria-live="polite"></p></section>
+<section class="panel"><h2>Messages</h2><div id="msgs"></div>
+<form id="msgForm"><label for="msg">Write to your team</label><textarea id="msg" rows="3" placeholder="Type a message"></textarea>
+<div class="err" id="msgErr"></div><button class="btn" type="submit">Send message</button></form></section></div></div>
+
+<script>
+const delivs=[{n:'Homepage design, round 2',d:'Waiting for your approval',st:''},{n:'Brand guidelines PDF',d:'Final version',st:'approved'},{n:'Launch checklist',d:'Three items left',st:''}];
+const msgs=[{f:'Your team',t:'Round 2 is ready whenever you are.'},{f:'You',t:'Looking at it this afternoon, thank you.'}];
+function render(){const el=document.getElementById('delivs');el.innerHTML='';
+delivs.forEach((d,i)=>{const div=document.createElement('div');div.className='deliv';
+div.innerHTML='<strong>'+d.n+'</strong><br><small>'+(d.st==='approved'?'Approved':d.st==='changes'?'Changes requested':d.d)+'</small><br>';
+[['approved','Approve'],['changes','Request changes']].forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(d.st===v)b.className='done';b.onclick=()=>{d.st=v;render()};div.appendChild(b)});
+el.appendChild(div)});
+document.getElementById('appr').textContent=delivs.filter(d=>d.st==='approved').length+' of '+delivs.length+' deliverables approved.';
+document.getElementById('msgs').innerHTML=msgs.map(m=>'<div class="msg"><strong>'+m.f+'</strong><br>'+m.t+'</div>').join('');}
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--accent',b.dataset.c);
+document.getElementById('brandName').textContent=b.dataset.n;document.getElementById('title').textContent=b.dataset.n+' — Client Room';
+document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.getElementById('msgForm').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('msg').value.trim();
+if(!v){document.getElementById('msgErr').textContent='Write a message first.';return}
+document.getElementById('msgErr').textContent='';msgs.push({f:'You',t:v.replace(/</g,'&lt;')});document.getElementById('msg').value='';render()});
+render();
+</script></body></html>
